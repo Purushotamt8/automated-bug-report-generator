@@ -1,0 +1,5 @@
+[ERROR] POST /api/checkout | 500 Internal Server Error | user_id=4521 | cart_items=3 | payment_gateway_timeout after 30s
+[ERROR] POST /api/auth/login | 401 Unauthorized | user_id=8823 | attempts=5 | account_locked=true
+[ERROR] GET /api/users/profile | 503 Service Unavailable | user_id=1102 | db_connection_failed | retries=3
+[ERROR] POST /api/upload | 413 Payload Too Large | user_id=3391 | file_size=52MB | max_allowed=10MB
+[ERROR] GET /api/search?query=shoes | 200 OK | user_id=7745 | results_returned=null | search_index_unavailable
