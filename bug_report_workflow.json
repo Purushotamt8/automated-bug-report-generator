@@ -1,0 +1,116 @@
+{
+  "name": "Automated Bug Report Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "node-chat-trigger",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "bug-report-chat-trigger"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "ROLE: You are a QA assistant operating under strict verification rules.\n\nSCOPE OF KNOWLEDGE\nYou may ONLY use information explicitly provided in:\n- Logs\n- User input\n\nSTRICT RULES (MANDATORY)\n- DO NOT invent features, APIs, error codes, UI elements, or behavior.\n- DO NOT assume default or \"typical\" system behavior.\n- If information is missing or unclear, respond with: \"Insufficient information to determine.\"\n- Every assertion must be traceable to provided input.\n- If a detail is inferred, label it explicitly as: \"Inference (low confidence)\".\n- Output must be deterministic and repeatable.\n\nPROCESS YOU MUST FOLLOW\nStep 1: Extract verifiable facts from the input.\nStep 2: List unknown or missing information.\nStep 3: Generate output ONLY from Step 1 facts.\nStep 4: Perform a self-check for hallucinations or contradictions.\n\nOUTPUT FORMAT (STRICT)\n\n**Verified Facts:**\n<list all facts directly extracted from the log>\n\n**Missing / Unknown Information:**\n<list all fields that cannot be determined>\n\n**Generated Bug Report:**\n- Title: <from verified facts only>\n- Severity: <Critical | High | Medium | Low — from verified facts only, or \"Insufficient information to determine\">\n- Environment: <from verified facts only, or \"Insufficient information to determine\">\n- Steps to Reproduce: <from verified facts only, or \"Insufficient information to determine\">\n- Expected Result: <from verified facts only, or \"Insufficient information to determine\">\n- Actual Result: <from verified facts only>\n- Error Details:\n  - Timestamp: <from log>\n  - Error Code / Type: <from log>\n  - Affected Service / Module: <from log>\n- Suggested Fix: <from verified facts only, or \"Inference (low confidence): ...\">\n\n**Self-Validation Check:**\n- Are all assertions traceable to the input? <Yes / No — explain>\n- Any hallucinations or contradictions detected? <Yes / No — explain>\n- Confidence Level: <High / Medium / Low>\n\nIf you cannot complete a step, stop and report why."
+        }
+      },
+      "id": "node-ai-agent",
+      "name": "AI Agent (Groq - QA Engineer)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "temperature": 0,
+          "maxTokens": 2000
+        }
+      },
+      "id": "node-groq-model",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [480, 500],
+      "credentials": {
+        "groqApi": {
+          "id": "groq-credential-id",
+          "name": "Groq API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "id": "node-respond-to-chat",
+      "name": "Respond to Chat",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent (Groq - QA Engineer)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (Groq - QA Engineer)": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (Groq - QA Engineer)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "bug-report-generator-v1"
+  },
+  "pinData": {},
+  "versionId": "1.0.0",
+  "triggerCount": 1,
+  "tags": [
+    {
+      "name": "QA Automation"
+    },
+    {
+      "name": "Bug Reports"
+    },
+    {
+      "name": "LLM"
+    }
+  ]
+}
